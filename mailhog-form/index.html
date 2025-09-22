@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>University Email Simulator</title>
+</head>
+
+<body>
+    <h2>📧 Send Test Email</h2>
+    <form action="/send" method="post">
+        <label>To:</label><br />
+        <input type="text" name="to" placeholder="service@university.local" required /><br /><br />
+
+        <label>Subject:</label><br />
+        <input type="text" name="subject" required /><br /><br />
+
+        <label>Body:</label><br />
+        <textarea name="body" rows="20" required></textarea><br /><br />
+
+        <button type="submit">Send Email</button>
+    </form>
+</body>
+
+</html>
