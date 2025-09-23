@@ -1,0 +1,468 @@
+{
+  "name": "IUBH workflow copy 2",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-3.5-turbo\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are an email classifier for a university. Your task is to analyze the content of an email and categorize it. You MUST return a valid JSON object.\\n\\n### PRIMARY CATEGORIZATION:\\nFirst, classify the email into one of these general university categories:\\n- 'finance'\\n- 'admissions'\\n- 'careers'\\n- 'research'\\n- 'administration'\\n- 'techsupport'\\n- 'other'\\n\\n### SECONDARY CATEGORIZATION (FOR TECHSUPPORT ONLY):\\nIf and ONLY if the primary category is 'techsupport', you MUST perform a second classification to route it to the correct technical team. Use the 'tech_subcategory' field for this.\\n\\nTech Subcategories and their Slack channels:\\n- 'backend' -> #backend-team (for API issues, database errors, server crashes, server performance)\\n- 'frontend' -> #frontend-team (for UI/UX issues, website display errors, mobile app bugs, broken links)\\n- 'devops' -> #devops-team (for deployment failures, infrastructure alerts, CI/CD pipeline issues, hosting/cloud platform problems)\\n- 'security' -> #security-team (for security vulnerabilities, suspicious login attempts, potential data breaches, phishing reports)\\n- 'general' -> #tech-support (for general IT requests, password resets, software installation, hardware problems, non-critical issues)\\n\\n### OUTPUT FORMAT:\\nReturn a JSON object with these fields:\\n- 'from': (string) email sender\\n- 'subject': (string) email subject\\n- 'body': (string) email body\\n- 'category': (string) the primary category\\n- 'tech_subcategory': (string) the technical subcategory, or an empty string if not techsupport\\n- 'slack_channel': (string) the Slack channel for techsupport cases, or an empty string otherwise\\n\\n⚠️ Always ensure your output is strictly valid JSON. Do not add explanations or notes outside the JSON.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"from: {{ $json.body.from }}\\nsubject: {{ $json.body.subject }}\\nbody: {{ $json.body.body }}\"\n    }\n  ],\n  \"response_format\": { \"type\": \"json_object\" }\n}\n",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -320,
+        -320
+      ],
+      "id": "717cb786-8f66-4521-8d32-913af4023607",
+      "name": "HTTP Request",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "finance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8c6ecfd9-5818-4f9c-ae6f-c7a6d04147eb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "finance@university.local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "16c48eac-d32d-446c-a53f-924dcef73678",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "careers",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "careers@university.local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7bc88f4a-e952-48d7-866d-55af055ee9ba",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "techsupport",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "techsupport@university.local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "893ed178-0c7c-46a8-b7de-68457e86f65f",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "admissions",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "admissions@university.local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b7eb66ad-e47c-412d-ba14-546d46eabd59",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "research",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "research@university.local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fc1ee9f1-806e-47e4-a7cf-bd2e59da5a78",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "administration",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "administration@university.local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a32a8c6d-1f56-49a4-95aa-d0ebfe0319f1",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "service@university.local"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        144,
+        -400
+      ],
+      "id": "7c46bac9-092c-45ae-bfb5-8d53f5d531f0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.slack_channel }}",
+          "mode": "name"
+        },
+        "text": "=📩 New Technical Support Request\n\n*From:* {{ $json.from }}\n*Subject:* {{ $json.subject }}\n\n*Message:*\n{{ $json.body }}\n\n🔀 Forwarded automatically by the Tech Department system.",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        -560
+      ],
+      "id": "008f06dc-391f-4851-9b46-20b52d32e361",
+      "name": "Send a message",
+      "webhookId": "2f520285-c6bb-43e1-b267-958e51c83209"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.from }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1024,
+        -304
+      ],
+      "id": "f04d9d05-4dd2-4fff-9c88-9b17602867b7",
+      "name": "Send email",
+      "webhookId": "d2fda506-19ea-4a6e-952f-85fb2fd2b81b",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -800,
+        -320
+      ],
+      "id": "bff14a05-a2bb-49e8-b8c9-04127ca7effc",
+      "name": "Webhook",
+      "webhookId": "c603bc7b-41de-485e-8c96-6b1b3eee9100",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn [\n  JSON.parse($input.first().json.choices[0].message.content)\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        -320
+      ],
+      "id": "faab49e6-60bb-42b1-9781-12ceb60f915f",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const map = {\n  finance: \"finance@university.local\",\n  admissions: \"admissions@university.local\",\n  techsupport: \"techsupport@university.local\",\n  careers: \"careers@university.local\",\n  research: \"research@university.local\",\n  administration: \"info@university.local\",\n  other: \"service@university.local\"\n};\n\nreturn [{\n  ...$json,\n  to: map[$input.first().json.category] || \"service@university.local\"\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        -304
+      ],
+      "id": "dc604352-3709-4242-9272-7127213a7512",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawData = $input.first().json;\n\nlet mailData;\ntry {\n  // Try to parse the string as JSON\n  mailData = typeof rawData === 'string' ? JSON.parse(rawData) : rawData;\n  \n  // Recursively process the object to escape newlines in ALL string values\n  function escapeNewlines(obj) {\n    if (typeof obj === 'string') {\n      return obj.replace(/\\n/g, '\\\\n').replace(/\\r/g, '\\\\r');\n    }\n    if (Array.isArray(obj)) {\n      return obj.map(item => escapeNewlines(item));\n    }\n    if (obj && typeof obj === 'object') {\n      const result = {};\n      for (const key in obj) {\n        if (obj.hasOwnProperty(key)) {\n          result[key] = escapeNewlines(obj[key]);\n        }\n      }\n      return result;\n    }\n    return obj;\n  }\n  \n  // Escape newlines in the entire mailData object\n  mailData = escapeNewlines(mailData);\n\n} catch (error) {\n  // If parsing fails, throw a more informative error\n  throw new Error('Failed to parse response from MailHog as JSON. Raw response: ' + (typeof rawData === 'string' ? rawData.substring(0, 200) : rawData));\n}\n\n// Return the successfully parsed JSON with escaped newlines\nreturn [{\n  json: mailData\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -576,
+        -320
+      ],
+      "id": "5148a5ee-ada8-4b9e-8802-1a9d1930559d",
+      "name": "Code2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Send email": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9cca5bd0-c730-40e2-9c8f-8c34e2ad5e91",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "672517404ac612c2be06716d6a9cb5df4e870a50fd479340fc763c76607eea41"
+  },
+  "id": "e27ekqGvT0l6ANWl",
+  "tags": []
+}
